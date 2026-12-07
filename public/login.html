@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in – MailSense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="split">
+    <aside class="showcase">
+      <div class="brand">MailSense</div>
+      <h2>Your inbox, sorted by what matters.</h2>
+      <div class="inbox" aria-hidden="true">
+        <div class="mail p1"><div class="bar"></div><div><b>Contract needs your signature</b><span>Legal · 9:12 AM</span></div><i>Urgent</i></div>
+        <div class="mail p2"><div class="bar"></div><div><b>Can you review the Q4 draft?</b><span>Priya · Yesterday</span></div><i>Reply today</i></div>
+        <div class="mail p3"><div class="bar"></div><div><b>Weekly product newsletter</b><span>Updates · Mon</span></div><i>Read later</i></div>
+      </div>
+    </aside>
+    <section class="formside">
+      <form id="form" data-endpoint="/api/login" novalidate>
+        <h1>Sign in</h1>
+        <p class="sub">Pick up where your inbox left off.</p>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <div id="error" class="error" role="alert"></div>
+        <button class="primary" type="submit">Sign in</button>
+        <p class="switch">New to MailSense? <a href="register.html">Create an account</a></p>
+      </form>
+    </section>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>

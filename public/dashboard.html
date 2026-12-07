@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Inbox – MailSense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/dashboard.html" aria-label="MailSense home"><span class="brand-mark">M</span> MailSense</a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <a class="nav-link active" href="#inbox"><span aria-hidden="true">▤</span> Priority inbox</a>
+      <a class="nav-link" href="#vip"><span aria-hidden="true">☆</span> VIP senders</a>
+      <div class="sidebar-footer">
+        <div class="avatar" id="avatar" aria-hidden="true">M</div>
+        <div class="user-meta"><strong id="user-name">Loading…</strong><span id="user-email"></span></div>
+        <button class="icon-button" id="logout" type="button" aria-label="Sign out" title="Sign out">↗</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h1 id="greeting">Your inbox, in focus</h1>
+          <p class="page-subtitle">A calmer way to see what needs your attention.</p>
+        </div>
+        <div class="header-actions">
+          <button class="button button-secondary" id="connect" type="button">Connect Gmail</button>
+          <button class="button button-primary" id="sync" type="button"><span aria-hidden="true">↻</span> Sync inbox</button>
+        </div>
+      </header>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="summary-grid" aria-label="Inbox summary">
+        <article class="summary-card summary-urgent">
+          <div class="summary-icon" aria-hidden="true">!</div>
+          <div><p>Needs attention</p><strong id="total-urgent">—</strong><span>urgent emails</span></div>
+        </article>
+        <article class="summary-card summary-reply">
+          <div class="summary-icon" aria-hidden="true">↩</div>
+          <div><p>Coming up</p><strong id="total-reply_today">—</strong><span>replies to make</span></div>
+        </article>
+        <article class="summary-card summary-later">
+          <div class="summary-icon" aria-hidden="true">◷</div>
+          <div><p>For later</p><strong id="total-later">—</strong><span>emails to read</span></div>
+        </article>
+        <article class="summary-card summary-account">
+          <div class="summary-icon" aria-hidden="true">✉</div>
+          <div><p>Gmail account</p><strong id="account-status">Not connected</strong><span id="account-detail">Connect to sync your inbox</span></div>
+        </article>
+      </section>
+
+      <section class="inbox-section" id="inbox">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">STAY ON TOP OF IT</p>
+            <h2>Priority inbox</h2>
+          </div>
+          <span class="updated-label" id="updated-label">Connect Gmail to get started</span>
+        </div>
+
+        <form id="filters" class="filter-bar">
+          <label class="search-field"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search your inbox" aria-label="Search emails"></label>
+          <select id="priority" aria-label="Filter by priority">
+            <option value="">All priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="reply_today">Reply today</option>
+            <option value="later">Read later</option>
+          </select>
+          <input id="sender-filter" type="search" placeholder="Sender" aria-label="Filter by sender">
+          <input id="date-from" type="date" aria-label="Received from">
+          <input id="date-to" type="date" aria-label="Received to">
+          <button class="button button-secondary filter-submit" type="submit">Apply</button>
+          <button class="clear-button" id="clear-filters" type="button">Clear</button>
+        </form>
+
+        <div class="board" aria-live="polite">
+          <section class="priority-column">
+            <h3><span class="priority-dot dot-urgent"></span>Urgent <span class="column-count" id="n-urgent">0</span></h3>
+            <div class="email-list" id="urgent"></div>
+          </section>
+          <section class="priority-column">
+            <h3><span class="priority-dot dot-reply"></span>Reply today <span class="column-count" id="n-reply_today">0</span></h3>
+            <div class="email-list" id="reply_today"></div>
+          </section>
+          <section class="priority-column">
+            <h3><span class="priority-dot dot-later"></span>Read later <span class="column-count" id="n-later">0</span></h3>
+            <div class="email-list" id="later"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="vip-section" id="vip">
+        <div>
+          <p class="eyebrow">PERSONALIZE YOUR PRIORITIES</p>
+          <h2>VIP senders</h2>
+          <p class="vip-description">Emails from these people get extra attention in your priority score.</p>
+        </div>
+        <div class="vip-content">
+          <form id="vip-form" class="vip-form">
+            <label class="sr-only" for="vip-email">VIP sender email</label>
+            <input id="vip-email" type="email" placeholder="name@example.com" required>
+            <button class="button button-secondary" type="submit">Add sender</button>
+          </form>
+          <div id="vip-list" class="vip-list" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
