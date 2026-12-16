@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: mailsense-harini-692007
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: data/mailsense.sqlite
+      - key: GOOGLE_REDIRECT_URI
+        value: https://mailsense-harini-692007.onrender.com/oauth2callback
