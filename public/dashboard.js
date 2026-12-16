@@ -24,6 +24,35 @@ function showNotice(message, isError = false) {
   notice.hidden = !message;
 }
 
+function notificationsEnabled() {
+  return localStorage.getItem('mailsense-notifications') === 'enabled';
+}
+
+function updateNotificationButton() {
+  $('notifications').textContent = notificationsEnabled() ? 'Alerts on' : 'Enable alerts';
+  $('notifications').setAttribute(
+    'aria-pressed',
+    notificationsEnabled() ? 'true' : 'false'
+  );
+}
+
+function notifyNewMessages(result) {
+  if (!('Notification' in window) || !notificationsEnabled() ||
+      !result.newEmails || Notification.permission !== 'granted') return;
+
+  const urgent = result.newUrgent
+    ? ` ${result.newUrgent} marked urgent.`
+    : '';
+  const notification = new Notification('New mail in MailSense', {
+    body: `${result.newEmails} new email${result.newEmails === 1 ? '' : 's'} synced.${urgent}`,
+    tag: 'mailsense-new-mail'
+  });
+  notification.onclick = () => {
+    window.focus();
+    notification.close();
+  };
+}
+
 async function requestJson(url, options) {
   const response = await fetch(url, options);
   const contentType = response.headers.get('content-type') || '';
@@ -209,6 +238,33 @@ $('connect').addEventListener('click', () => {
   location.href = '/api/gmail/connect';
 });
 
+$('notifications').addEventListener('click', async () => {
+  if (!('Notification' in window)) {
+    showNotice('This browser does not support desktop notifications.', true);
+    return;
+  }
+  if (notificationsEnabled()) {
+    localStorage.removeItem('mailsense-notifications');
+    updateNotificationButton();
+    showNotice('Browser alerts are off.');
+    return;
+  }
+  try {
+    const permission = Notification.permission === 'default'
+      ? await Notification.requestPermission()
+      : Notification.permission;
+    if (permission !== 'granted') {
+      showNotice('Allow notifications in your browser settings to turn on alerts.', true);
+      return;
+    }
+    localStorage.setItem('mailsense-notifications', 'enabled');
+    updateNotificationButton();
+    showNotice('Browser alerts are on. New messages will be reported after inbox sync.');
+  } catch (error) {
+    showNotice(error.message || 'Could not enable browser alerts.', true);
+  }
+});
+
 $('logout').addEventListener('click', async () => {
   try {
     await requestJson('/api/logout', { method: 'POST' });
@@ -235,6 +291,7 @@ $('sync').addEventListener('click', async () => {
   try {
     const result = await requestJson('/api/gmail/sync', { method: 'POST' });
     showNotice(`Synced ${result.synced} email${result.synced === 1 ? '' : 's'}.`);
+    notifyNewMessages(result);
     $('updated-label').textContent = 'Synced just now';
     await loadInbox();
   } catch (error) {
@@ -266,6 +323,7 @@ $('vip-form').addEventListener('submit', async (event) => {
 });
 
 const query = new URLSearchParams(location.search);
+updateNotificationButton();
 if (query.has('connected')) showNotice('Gmail connected. Sync your inbox to load your emails.');
 if (query.has('error')) {
   const code = query.get('error');

@@ -113,6 +113,8 @@ module.exports = function (requireAuth) {
       const vipSenders = vipRows.map((row) => row.email.toLowerCase());
 
       let saved = 0;
+      let newEmails = 0;
+      let newUrgent = 0;
       for (const acc of accounts) {
         if (!acc.refresh_token) continue;
         const client = newClient();
@@ -120,7 +122,20 @@ module.exports = function (requireAuth) {
         const gmail = google.gmail({ version: 'v1', auth: client });
 
         const list = await gmail.users.messages.list({ userId: 'me', labelIds: ['INBOX'], maxResults: 20 });
-        for (const m of list.data.messages || []) {
+        const messages = list.data.messages || [];
+        const messageIds = messages.map((message) => message.id);
+        const existingIds = new Set();
+        if (messageIds.length) {
+          const placeholders = messageIds.map(() => '?').join(', ');
+          const [existing] = await db.execute(
+            `SELECT provider_msg_id FROM emails
+             WHERE mail_account_id = ? AND provider_msg_id IN (${placeholders})`,
+            [acc.id, ...messageIds]
+          );
+          existing.forEach((email) => existingIds.add(email.provider_msg_id));
+        }
+
+        for (const m of messages) {
           const msg = await gmail.users.messages.get({
             userId: 'me', id: m.id, format: 'full'
           });
@@ -136,6 +151,10 @@ module.exports = function (requireAuth) {
             userEmail: req.user.email,
             vipSenders
           });
+          if (!existingIds.has(m.id)) {
+            newEmails++;
+            if (label === 'urgent') newUrgent++;
+          }
           const isRead = (msg.data.labelIds || []).includes('UNREAD') ? 0 : 1;
 
           await db.execute(
@@ -156,7 +175,7 @@ module.exports = function (requireAuth) {
           saved++;
         }
       }
-      res.json({ ok: true, synced: saved });
+      res.json({ ok: true, synced: saved, newEmails, newUrgent });
     } catch (err) {
       const detail = err.response?.data?.error || err.message;
       console.error('Sync error:', detail);

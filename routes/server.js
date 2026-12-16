@@ -20,6 +20,19 @@ const db = require('../db');
 });
 
 const app = express();
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
+    "form-action 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'"
+  );
+  next();
+});
 app.use(express.json({ limit: '16kb' }));
 app.use((req, res, next) => {
   if (!req.body) req.body = {};
@@ -32,6 +45,13 @@ app.use('/api/login', rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many sign-in attempts. Try again in 15 minutes.' }
+}));
+app.use('/api/register', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many account creation attempts. Try again in 15 minutes.' }
 }));
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -139,6 +159,13 @@ app.get('/oauth2callback', (req, res) => {
     ? req.originalUrl.slice(req.originalUrl.indexOf('?'))
     : '';
   res.redirect(307, `/api/gmail/callback${query}`);
+});
+
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Endpoint not found.' });
+  }
+  res.status(404).sendFile(path.join(__dirname, '..', 'public', '404.html'));
 });
 
 app.use((err, req, res, next) => {
