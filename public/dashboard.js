@@ -5,12 +5,16 @@ const PRIORITY_NAMES = {
   reply_today: 'Reply today',
   later: 'Read later'
 };
+const oauthRedirectUri = `${location.origin}/oauth2callback`;
+const oauthSettingsLocation = location.hostname.endsWith('.onrender.com')
+  ? 'your Render service environment'
+  : 'the project .env file';
 const OAUTH_ERRORS = {
-  oauth_not_configured: 'Gmail OAuth setup is incomplete. Add your Google client ID to the project .env file and confirm http://localhost:3000/api/gmail/callback is an authorized redirect URI in Google Cloud.',
-  oauth_missing_secret: 'The Google OAuth client secret is missing or still a placeholder. In Google Cloud Console, open APIs & Services → Credentials → your Web application OAuth client, copy its client secret into GOOGLE_CLIENT_SECRET in the project .env file, then restart the server. Keep the secret private. Also add your Gmail address under Google Auth Platform → Audience → Test users.',
+  oauth_not_configured: `Gmail OAuth is not configured. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI in ${oauthSettingsLocation}. Set GOOGLE_REDIRECT_URI to ${oauthRedirectUri} and add that exact URI as an authorized redirect URI in Google Cloud Console.`,
+  oauth_missing_secret: `The Google OAuth client secret is missing or still a placeholder. Set GOOGLE_CLIENT_SECRET in ${oauthSettingsLocation}. In Google Cloud Console, open APIs & Services → Credentials and add ${oauthRedirectUri} as an authorized redirect URI. If the app is in testing mode, add your Gmail address under Google Auth Platform → Audience → Test users. Keep the secret private.`,
   access_denied: 'Google blocked this account because MailSense is in testing mode. In Google Cloud Console, open Google Auth Platform → Audience → Test users, add this Google account, save, then try Connect Gmail again. Public access requires Google OAuth verification.',
-  invalid_client: 'Client ID or Secret is wrong. Check .env and restart the server.',
-  redirect_uri_mismatch: 'Redirect URI does not match the one in Google Cloud.',
+  invalid_client: `Google rejected the OAuth client credentials. Verify GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in ${oauthSettingsLocation}.`,
+  redirect_uri_mismatch: `Google's authorized redirect URI must exactly match GOOGLE_REDIRECT_URI. Set it to ${oauthRedirectUri} in ${oauthSettingsLocation}, then add the same URI in Google Cloud Console → APIs & Services → Credentials.`,
   invalid_state: 'Session expired. Click "Connect Gmail" again.',
   no_refresh_token: 'Remove MailSense at myaccount.google.com/permissions, then connect again.',
   invalid_grant: 'Gmail access expired. Click "Connect Gmail" again.'
